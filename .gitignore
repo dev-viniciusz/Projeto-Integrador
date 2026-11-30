@@ -1,0 +1,9 @@
+# Arquivos gerados pelo NetBeans e pelo Ant
+/build/
+/dist/
+
+# Configuracoes locais do NetBeans
+/nbproject/private/
+
+# Bytecode Java
+*.class
