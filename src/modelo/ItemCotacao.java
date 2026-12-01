@@ -1,92 +1,102 @@
 package modelo;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+public class ItemCotacao {
 
-public final class ItemCotacao {
+    private Produto produto;
+    private double quantidade;
+    private double precoUnitario;
+    private double quantidadeMinimaDesconto;
+    private double percentualDesconto; // Exemplo: 10.0 para 10%
+    private Disponibilidade disponibilidade;
 
-    private final Produto produto;
-    private final int quantidade;
-    private final BigDecimal precoUnitario;
-    private final int quantidadeMinimaDesconto;
-    private final BigDecimal percentualDesconto;
-    private final Disponibilidade disponibilidade;
+    // Construtor padrão
+    public ItemCotacao() {
+        this.disponibilidade = Disponibilidade.DISPONIVEL;
+    }
 
-    public ItemCotacao(Produto produto, int quantidade,
-                       BigDecimal precoUnitario, int quantidadeMinimaDesconto,
-                       BigDecimal percentualDesconto, Disponibilidade disponibilidade) {
-        if (produto == null) {
-            throw new IllegalArgumentException("Selecione o produto da cotação.");
-        }
-
-        if (disponibilidade == null) {
-            throw new IllegalArgumentException("Informe a disponibilidade do produto.");
-        }
-
-        if (disponibilidade == Disponibilidade.INDISPONIVEL) {
-            if (quantidade != 0) {
-                throw new IllegalArgumentException("Use quantidade zero para um produto indisponível.");
-            }
-        } else if (quantidade <= 0) {
-            throw new IllegalArgumentException("A quantidade oferecida deve ser maior que zero.");
-        }
-
-        if (precoUnitario == null || precoUnitario.signum() < 0 || precoUnitario.scale() > 2) {
-            throw new IllegalArgumentException(
-                    "Informe um preço unitário igual ou maior que zero, com até duas casas decimais.");
-        }
-
-        if (percentualDesconto == null || percentualDesconto.signum() < 0
-                || percentualDesconto.compareTo(BigDecimal.valueOf(100)) > 0) {
-            throw new IllegalArgumentException("O percentual de desconto deve estar entre 0 e 100.");
-        }
-
-        if (quantidadeMinimaDesconto < 0
-                || (percentualDesconto.signum() > 0 && quantidadeMinimaDesconto == 0)) {
-            throw new IllegalArgumentException("Para aplicar desconto, informe uma quantidade mínima maior que zero.");
-        }
-
+    // Construtor parametrizado completo
+    public ItemCotacao(Produto produto, double quantidade, double precoUnitario,
+                       double quantidadeMinimaDesconto, double percentualDesconto,
+                       Disponibilidade disponibilidade) {
         this.produto = produto;
-        this.quantidade = quantidade;
-        this.precoUnitario = precoUnitario;
-        this.quantidadeMinimaDesconto = quantidadeMinimaDesconto;
-        this.percentualDesconto = percentualDesconto;
+        setQuantidade(quantidade);
+        setPrecoUnitario(precoUnitario);
+        setQuantidadeMinimaDesconto(quantidadeMinimaDesconto);
+        setPercentualDesconto(percentualDesconto);
         this.disponibilidade = disponibilidade;
     }
 
-    public BigDecimal calcularSubtotal() {
-        return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
-    }
-
-    public BigDecimal calcularDesconto() {
-        if (quantidade < quantidadeMinimaDesconto) {
-            return BigDecimal.ZERO;
+    // Método para calcular o valor do desconto em reais
+    public double calcularDesconto() {
+        if (quantidadeMinimaDesconto > 0 && quantidade >= quantidadeMinimaDesconto) {
+            double valorBruto = quantidade * precoUnitario;
+            return valorBruto * (percentualDesconto / 100.0);
         }
-
-        return calcularSubtotal()
-                .multiply(percentualDesconto)
-                .movePointLeft(2)
-                .setScale(2, RoundingMode.HALF_UP);
+        return 0.0;
     }
 
+    // Método que calcula o subtotal (valor bruto menos o desconto)
+    // Retorna double para alinhar com a classe Cotacao.java e eliminar erros do operador binary '+'
+    public double calcularSubtotal() {
+        double valorBruto = quantidade * precoUnitario;
+        return valorBruto - calcularDesconto();
+    }
+
+    // Getters e Setters com Validações
     public Produto getProduto() {
         return produto;
     }
 
-    public int getQuantidade() {
+    public void setProduto(Produto produto) {
+        this.produto = produto;
+    }
+
+    public double getQuantidade() {
         return quantidade;
     }
 
-    public BigDecimal getPrecoUnitario() {
+    public void setQuantidade(double quantidade) {
+        if (quantidade >= 0) {
+            this.quantidade = quantidade;
+        } else {
+            System.out.println("Quantidade não pode ser negativa!");
+        }
+    }
+
+    public double getPrecoUnitario() {
         return precoUnitario;
     }
 
-    public int getQuantidadeMinimaDesconto() {
+    public void setPrecoUnitario(double precoUnitario) {
+        if (precoUnitario >= 0) {
+            this.precoUnitario = precoUnitario;
+        } else {
+            System.out.println("Preço unitário não pode ser negativo!");
+        }
+    }
+
+    public double getQuantidadeMinimaDesconto() {
         return quantidadeMinimaDesconto;
     }
 
-    public BigDecimal getPercentualDesconto() {
+    public void setQuantidadeMinimaDesconto(double quantidadeMinimaDesconto) {
+        if (quantidadeMinimaDesconto >= 0) {
+            this.quantidadeMinimaDesconto = quantidadeMinimaDesconto;
+        } else {
+            System.out.println("Quantidade mínima de desconto não pode ser negativa!");
+        }
+    }
+
+    public double getPercentualDesconto() {
         return percentualDesconto;
+    }
+
+    public void setPercentualDesconto(double percentualDesconto) {
+        if (percentualDesconto >= 0 && percentualDesconto <= 100) {
+            this.percentualDesconto = percentualDesconto;
+        } else {
+            System.out.println("Percentual de desconto inválido!");
+        }
     }
 
     public Disponibilidade getDisponibilidade() {

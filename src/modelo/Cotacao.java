@@ -1,116 +1,66 @@
 package modelo;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class Cotacao {
+public class Cotacao {
+    private Integer id;
+    private Fornecedor fornecedor;
+    private SolicitacaoCompra solicitacaoCompra;
+    private LocalDate dataEmissao;
+    private int prazoEntregaDias;
+    private double valorFrete;
+    private List<ItemCotacao> itens;
 
-    private final int id;
-    private final Fornecedor fornecedor;
-    private final SolicitacaoCompra solicitacaoCompra;
-    private final LocalDate dataEmissao;
-    private final int prazoEntregaDias;
-    private final BigDecimal valorFrete;
-    private final List<ItemCotacao> itens = new ArrayList<>();
+    public Cotacao() {
+        this.itens = new ArrayList<>();
+        this.dataEmissao = LocalDate.now();
+    }
 
-    public Cotacao(int id, Fornecedor fornecedor,
-                   SolicitacaoCompra solicitacaoCompra, LocalDate dataEmissao,
-                   int prazoEntregaDias, BigDecimal valorFrete) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("O ID deve ser maior que zero.");
-        }
-
-        if (fornecedor == null) {
-            throw new IllegalArgumentException("Selecione o fornecedor da cotação.");
-        }
-
-        if (solicitacaoCompra == null) {
-            throw new IllegalArgumentException("Selecione a solicitação de compra.");
-        }
-
-        if (dataEmissao == null) {
-            throw new IllegalArgumentException("Informe a data de emissão.");
-        }
-
-        if (prazoEntregaDias < 0) {
-            throw new IllegalArgumentException("O prazo de entrega não pode ser negativo.");
-        }
-
-        if (valorFrete == null || valorFrete.signum() < 0) {
-            throw new IllegalArgumentException("Informe um frete igual ou maior que zero.");
-        }
-
+    // Construtor utilizado pelo CotacaoRepositorio
+    public Cotacao(Integer id, Fornecedor fornecedor, SolicitacaoCompra solicitacaoCompra, int prazoEntregaDias, double valorFrete) {
+        this();
         this.id = id;
         this.fornecedor = fornecedor;
         this.solicitacaoCompra = solicitacaoCompra;
-        this.dataEmissao = dataEmissao;
         this.prazoEntregaDias = prazoEntregaDias;
         this.valorFrete = valorFrete;
     }
 
     public void adicionarItem(ItemCotacao item) {
-        if (item == null) {
-            throw new IllegalArgumentException("Informe o item da cotação.");
+        if (item != null) {
+            this.itens.add(item);
         }
-
-        int idProduto = item.getProduto().getId();
-
-        boolean produtoSolicitado = solicitacaoCompra.getItens().stream()
-                .anyMatch(itemSolicitado -> itemSolicitado.getProduto().getId() == idProduto);
-
-        if (!produtoSolicitado) {
-            throw new IllegalArgumentException("Esse produto não faz parte da solicitação.");
-        }
-
-        for (ItemCotacao itemExistente : itens) {
-            if (itemExistente.getProduto().getId() == idProduto) {
-                throw new IllegalArgumentException("Esse produto já está na cotação.");
-            }
-        }
-
-        itens.add(item);
     }
 
-    public BigDecimal calcularTotal() {
-        BigDecimal total = valorFrete;
-
+    public double calcularTotal() {
+        double somaSubtotais = 0.0;
         for (ItemCotacao item : itens) {
-            BigDecimal valorComDesconto = item.calcularSubtotal()
-                    .subtract(item.calcularDesconto());
-
-            total = total.add(valorComDesconto);
+            somaSubtotais += item.calcularSubtotal();
         }
-
-        return total;
+        return somaSubtotais + valorFrete;
     }
 
-    public int getId() {
-        return id;
-    }
+    // Getters e Setters
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public Fornecedor getFornecedor() {
-        return fornecedor;
-    }
+    public Fornecedor getFornecedor() { return fornecedor; }
+    public void setFornecedor(Fornecedor fornecedor) { this.fornecedor = fornecedor; }
 
-    public SolicitacaoCompra getSolicitacaoCompra() {
-        return solicitacaoCompra;
-    }
+    public SolicitacaoCompra getSolicitacaoCompra() { return solicitacaoCompra; }
+    public void setSolicitacaoCompra(SolicitacaoCompra solicitacaoCompra) { this.solicitacaoCompra = solicitacaoCompra; }
 
-    public LocalDate getDataEmissao() {
-        return dataEmissao;
-    }
+    public LocalDate getDataEmissao() { return dataEmissao; }
+    public void setDataEmissao(LocalDate dataEmissao) { this.dataEmissao = dataEmissao; }
 
-    public int getPrazoEntregaDias() {
-        return prazoEntregaDias;
-    }
+    public int getPrazoEntregaDias() { return prazoEntregaDias; }
+    public void setPrazoEntregaDias(int prazoEntregaDias) { this.prazoEntregaDias = prazoEntregaDias; }
 
-    public BigDecimal getValorFrete() {
-        return valorFrete;
-    }
+    public double getValorFrete() { return valorFrete; }
+    public void setValorFrete(double valorFrete) { this.valorFrete = valorFrete; }
 
-    public List<ItemCotacao> getItens() {
-        return List.copyOf(itens);
-    }
+    public List<ItemCotacao> getItens() { return itens; }
+    public void setItens(List<ItemCotacao> itens) { this.itens = itens; }
 }

@@ -1,206 +1,118 @@
 package repositorio;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.StringJoiner;
-
+import java.util.Objects;
 import modelo.ItemSolicitacao;
 import modelo.Produto;
 import modelo.SolicitacaoCompra;
 import modelo.StatusSolicitacao;
 
-public final class SolicitacaoCompraRepositorio {
+public class SolicitacaoCompraRepositorio {
 
-    private final Path arquivo;
-    private final ProdutoRepositorio produtoRepositorio;
+    private final Path caminhoArquivo = Path.of("dados", "solicitacoes.txt");
+    private final ProdutoRepositorio produtoRepo = new ProdutoRepositorio();
 
-    public SolicitacaoCompraRepositorio(ProdutoRepositorio produtoRepositorio) {
-        this(Path.of("solicitacoes.txt"), produtoRepositorio);
-    }
-
-    public SolicitacaoCompraRepositorio(Path arquivo, ProdutoRepositorio produtoRepositorio) {
-        this.arquivo = arquivo.toAbsolutePath();
-        this.produtoRepositorio = produtoRepositorio;
-    }
-
-    public SolicitacaoCompra cadastrar(String descricao,
-                                       List<ItemSolicitacao> itens) throws IOException {
-        List<SolicitacaoCompra> solicitacoes = carregar();
-
-        int maiorId = solicitacoes.stream()
-                .mapToInt(SolicitacaoCompra::getId)
-                .max()
-                .orElse(0);
-
-        SolicitacaoCompra solicitacao = new SolicitacaoCompra(
-                Math.incrementExact(maiorId), descricao);
-
-        for (ItemSolicitacao item : itens) {
-            solicitacao.adicionarItem(item);
-        }
-
-        solicitacoes.add(solicitacao);
-        salvar(solicitacoes);
-        return solicitacao;
-    }
-
-    public List<SolicitacaoCompra> listar() throws IOException {
-        return List.copyOf(carregar());
-    }
-
-    public Optional<SolicitacaoCompra> buscarPorId(int id) throws IOException {
-        return listar().stream()
-                .filter(solicitacao -> solicitacao.getId() == id)
-                .findFirst();
-    }
-
-    public void atualizar(SolicitacaoCompra solicitacao) throws IOException {
-        List<SolicitacaoCompra> solicitacoes = carregar();
-
-        for (int i = 0; i < solicitacoes.size(); i++) {
-            if (solicitacoes.get(i).getId() == solicitacao.getId()) {
-                solicitacoes.set(i, solicitacao);
-                salvar(solicitacoes);
-                return;
-            }
-        }
-
-        throw new IllegalArgumentException("Solicitação não encontrada.");
-    }
-
-    private List<SolicitacaoCompra> carregar() throws IOException {
-        List<String> linhas;
-
+    public void salvar(SolicitacaoCompra solicitacao) {
         try {
-            linhas = Files.readAllLines(arquivo, StandardCharsets.UTF_8);
-        } catch (NoSuchFileException e) {
-            return new ArrayList<>();
-        }
-
-        Map<Integer, Produto> produtosPorId = carregarProdutosPorId();
-        List<SolicitacaoCompra> solicitacoes = new ArrayList<>();
-
-        for (int i = 0; i < linhas.size(); i++) {
-            try {
-                solicitacoes.add(lerSolicitacao(linhas.get(i), produtosPorId));
-            } catch (IllegalArgumentException | DateTimeParseException e) {
-                throw new IOException(
-                        "Dados inválidos na linha " + (i + 1) + " de "
-                                + arquivo.getFileName() + ". " + e.getMessage(), e);
-            }
-        }
-
-        return solicitacoes;
-    }
-
-    private SolicitacaoCompra lerSolicitacao(String linha, Map<Integer, Produto> produtosPorId) {
-        String[] campos = linha.split("\t", -1);
-
-        if (campos.length != 5) {
-            throw new IllegalArgumentException("A solicitação deve ter cinco campos.");
-        }
-
-        SolicitacaoCompra solicitacao = new SolicitacaoCompra(
-                Integer.parseInt(campos[0]),
-                LocalDate.parse(campos[1]),
-                campos[3],
-                StatusSolicitacao.valueOf(campos[2])
-        );
-
-        if (campos[4].isEmpty()) {
-            return solicitacao;
-        }
-
-        for (String itemGravado : campos[4].split(",", -1)) {
-            String[] dadosItem = itemGravado.split(":", -1);
-
-            if (dadosItem.length != 2) {
-                throw new IllegalArgumentException("Formato inválido no item da solicitação.");
+            if (caminhoArquivo.getParent() != null) {
+                Files.createDirectories(caminhoArquivo.getParent());
             }
 
-            int idProduto = Integer.parseInt(dadosItem[0]);
-            int quantidade = Integer.parseInt(dadosItem[1]);
-            Produto produto = produtosPorId.get(idProduto);
+            // Formato do cabeçalho da solicitação:
+            // ID;DATA_CRIACAO;DESCRICAO;STATUS;QTD_ITENS
+            StringBuilder sb = new StringBuilder();
+            sb.append(solicitacao.getId()).append(";")
+              .append(solicitacao.getDataCriacao()).append(";")
+              .append(solicitacao.getDescricao()).append(";")
+              .append(solicitacao.getStatus() != null ? solicitacao.getStatus().name() : "").append(";")
+              .append(solicitacao.getItens().size()).append(";");
 
-            if (produto == null) {
-                throw new IllegalArgumentException("Produto de ID " + idProduto + " não encontrado.");
-            }
-
-            solicitacao.adicionarItem(new ItemSolicitacao(produto, quantidade));
-        }
-
-        return solicitacao;
-    }
-
-    private Map<Integer, Produto> carregarProdutosPorId() throws IOException {
-        Map<Integer, Produto> produtosPorId = new HashMap<>();
-
-        for (Produto produto : produtoRepositorio.listar()) {
-            produtosPorId.put(produto.getId(), produto);
-        }
-
-        return produtosPorId;
-    }
-
-    private void salvar(List<SolicitacaoCompra> solicitacoes) throws IOException {
-        Map<Integer, Produto> produtosPorId = carregarProdutosPorId();
-        List<String> linhas = new ArrayList<>();
-
-        for (SolicitacaoCompra solicitacao : solicitacoes) {
-            String descricao = solicitacao.getDescricao();
-
-            if (descricao.contains("\t") || descricao.contains("\n") || descricao.contains("\r")) {
-                throw new IllegalArgumentException(
-                        "Preencha a descrição em uma única linha, sem tabulações.");
-            }
-
-            StringJoiner itensGravados = new StringJoiner(",");
-
+            // Gravação dos itens na mesma linha:
+            // ID_PRODUTO;QUANTIDADE
             for (ItemSolicitacao item : solicitacao.getItens()) {
-                int idProduto = item.getProduto().getId();
-
-                if (!produtosPorId.containsKey(idProduto)) {
-                    throw new IllegalArgumentException(
-                            "Cadastre o produto de ID " + idProduto + " antes de incluí-lo na solicitação.");
-                }
-
-                itensGravados.add(idProduto + ":" + item.calcularQuantidade());
+                sb.append(item.getProduto() != null ? item.getProduto().getId() : "").append(";")
+                  .append(item.getQuantidade()).append(";");
             }
+            sb.append("\n");
 
-            linhas.add(String.join("\t",
-                    Integer.toString(solicitacao.getId()),
-                    solicitacao.getDataCriacao().toString(),
-                    solicitacao.getStatus().name(),
-                    descricao,
-                    itensGravados.toString()
-            ));
+            Files.writeString(
+                caminhoArquivo,
+                sb.toString(),
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND
+            );
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar solicitação de compra: " + e.getMessage());
+        }
+    }
+
+    public List<SolicitacaoCompra> carregarTodas() {
+        List<SolicitacaoCompra> lista = new ArrayList<>();
+
+        if (Files.notExists(caminhoArquivo)) {
+            return lista;
         }
 
-        Path temporario = Files.createTempFile(arquivo.getParent(), "solicitacoes-", ".tmp");
+        // Carrega os produtos para associar os objetos pelo ID
+        List<Produto> produtos = produtoRepo.carregarTodos();
 
         try {
-            Files.write(temporario, linhas, StandardCharsets.UTF_8);
+            List<String> linhas = Files.readAllLines(caminhoArquivo);
+            for (String linha : linhas) {
+                if (!linha.trim().isEmpty()) {
+                    String[] partes = linha.split(";");
+                    if (partes.length >= 5) {
+                        Integer id = Integer.parseInt(partes[0]);
+                        LocalDate dataCriacao = LocalDate.parse(partes[1]);
+                        String descricao = partes[2];
+                        StatusSolicitacao status = StatusSolicitacao.valueOf(partes[3]);
+                        int qtdItens = Integer.parseInt(partes[4]);
 
-            try {
-                Files.move(temporario, arquivo,
-                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temporario, arquivo, StandardCopyOption.REPLACE_EXISTING);
+                        SolicitacaoCompra solicitacao = new SolicitacaoCompra();
+                        solicitacao.setId(id);
+                        solicitacao.setDataCriacao(dataCriacao);
+                        solicitacao.setDescricao(descricao);
+                        solicitacao.setStatus(status);
+
+                        // Lê os itens salvos na linha
+                        int indiceAtual = 5;
+                        for (int i = 0; i < qtdItens; i++) {
+                            if (indiceAtual + 1 < partes.length) {
+                                Integer idProduto = Integer.parseInt(partes[indiceAtual]);
+                                double quantidade = Double.parseDouble(partes[indiceAtual + 1]);
+
+                                // Busca o Produto correspondente usando Objects.equals (seguro contra nulos e tipos Integer/int)
+                                Produto produtoEncontrado = null;
+                                for (Produto p : produtos) {
+                                    if (Objects.equals(p.getId(), idProduto)) {
+                                        produtoEncontrado = p;
+                                        break;
+                                    }
+                                }
+
+                                if (produtoEncontrado != null) {
+                                    ItemSolicitacao item = new ItemSolicitacao(produtoEncontrado, quantidade);
+                                    solicitacao.adicionarItem(item);
+                                }
+
+                                indiceAtual += 2;
+                            }
+                        }
+
+                        lista.add(solicitacao);
+                    }
+                }
             }
-        } finally {
-            Files.deleteIfExists(temporario);
+        } catch (IOException e) {
+            System.out.println("Erro ao ler solicitações de compra: " + e.getMessage());
         }
+
+        return lista;
     }
 }

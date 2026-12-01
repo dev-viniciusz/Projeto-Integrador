@@ -1,28 +1,37 @@
 package modelo;
 
-public final class ItemSolicitacao {
+public class ItemSolicitacao {
 
-    private final Produto produto;
-    private final int quantidade;
+    private Produto produto;
+    private double quantidade;
 
-    public ItemSolicitacao(Produto produto, int quantidade) {
-        if (produto == null) {
-            throw new IllegalArgumentException("Selecione o produto da solicitação.");
-        }
+    // Construtor padrão
+    public ItemSolicitacao() {}
 
-        if (quantidade <= 0) {
-            throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
-        }
-
+    // Construtor parametrizado
+    public ItemSolicitacao(Produto produto, double quantidade) {
         this.produto = produto;
-        this.quantidade = quantidade;
+        setQuantidade(quantidade);
     }
 
+    // Getters e Setters com Validação
     public Produto getProduto() {
         return produto;
     }
 
-    public int calcularQuantidade() {
+    public void setProduto(Produto produto) {
+        this.produto = produto;
+    }
+
+    public double getQuantidade() {
         return quantidade;
+    }
+
+    public void setQuantidade(double quantidade) {
+        if (quantidade >= 0) {
+            this.quantidade = quantidade;
+        } else {
+            System.out.println("A quantidade não pode ser negativa!");
+        }
     }
 }

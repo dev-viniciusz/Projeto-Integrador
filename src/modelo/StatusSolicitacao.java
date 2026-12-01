@@ -1,7 +1,8 @@
 package modelo;
 
 public enum StatusSolicitacao {
-    ABERTA, 
+    ABERTA,
     EM_COTACAO,
-    CONCLUIDA
+    FINALIZADA,
+    CANCELADA;
 }
