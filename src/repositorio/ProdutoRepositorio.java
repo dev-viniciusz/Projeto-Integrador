@@ -1,8 +1,10 @@
 package repositorio;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,18 +22,54 @@ public class ProdutoRepositorio {
 
             // Formato do registo: ID;NOME;DESCRICAO;UNIDADE_MEDIDA
             String linha = produto.getId() + ";"
-                         + produto.getNome() + ";"
-                         + produto.getDescricao() + ";"
-                         + produto.getUnidadeMedida() + "\n";
+                    + produto.getNome() + ";"
+                    + produto.getDescricao() + ";"
+                    + produto.getUnidadeMedida() + "\n";
 
             Files.writeString(
-                caminhoArquivo,
-                linha,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND
+                    caminhoArquivo,
+                    linha,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
             );
         } catch (IOException e) {
             System.out.println("Erro ao salvar produto: " + e.getMessage());
+        }
+    }
+
+    public void salvarTodos(List<Produto> produtos) {
+        List<String> linhas = new ArrayList<>();
+
+        for (Produto produto : produtos) {
+            String[] campos = {
+                produto.getNome(),
+                produto.getDescricao(),
+                produto.getUnidadeMedida()
+            };
+
+            for (String campo : campos) {
+                if (campo.contains(";") || campo.contains("\n") || campo.contains("\r")) {
+                    throw new IllegalArgumentException(
+                            "Preencha os campos em uma linha e sem ponto e vírgula.");
+                }
+            }
+
+            linhas.add(produto.getId() + ";" + String.join(";", campos));
+        }
+
+        try {
+            Path pasta = Files.createDirectories(caminhoArquivo.getParent());
+            Path temporario = Files.createTempFile(pasta, "produtos-", ".tmp");
+
+            try {
+                Files.write(temporario, linhas);
+                Files.move(temporario, caminhoArquivo,
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporario);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não foi possível salvar os produtos.", e);
         }
     }
 

@@ -1,8 +1,10 @@
 package repositorio;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,27 +30,76 @@ public class SolicitacaoCompraRepositorio {
             // ID;DATA_CRIACAO;DESCRICAO;STATUS;QTD_ITENS
             StringBuilder sb = new StringBuilder();
             sb.append(solicitacao.getId()).append(";")
-              .append(solicitacao.getDataCriacao()).append(";")
-              .append(solicitacao.getDescricao()).append(";")
-              .append(solicitacao.getStatus() != null ? solicitacao.getStatus().name() : "").append(";")
-              .append(solicitacao.getItens().size()).append(";");
+                    .append(solicitacao.getDataCriacao()).append(";")
+                    .append(solicitacao.getDescricao()).append(";")
+                    .append(solicitacao.getStatus() != null ? solicitacao.getStatus().name() : "").append(";")
+                    .append(solicitacao.getItens().size()).append(";");
 
             // Gravação dos itens na mesma linha:
             // ID_PRODUTO;QUANTIDADE
             for (ItemSolicitacao item : solicitacao.getItens()) {
                 sb.append(item.getProduto() != null ? item.getProduto().getId() : "").append(";")
-                  .append(item.getQuantidade()).append(";");
+                        .append(item.getQuantidade()).append(";");
             }
             sb.append("\n");
 
             Files.writeString(
-                caminhoArquivo,
-                sb.toString(),
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND
+                    caminhoArquivo,
+                    sb.toString(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
             );
         } catch (IOException e) {
             System.out.println("Erro ao salvar solicitação de compra: " + e.getMessage());
+        }
+    }
+
+    public void salvarTodas(List<SolicitacaoCompra> solicitacoes) {
+        List<String> linhas = new ArrayList<>();
+
+        for (SolicitacaoCompra solicitacao : solicitacoes) {
+            String descricao = solicitacao.getDescricao();
+
+            if (descricao == null || descricao.contains(";")
+                    || descricao.contains("\n") || descricao.contains("\r")) {
+                throw new IllegalArgumentException(
+                        "Preencha a descrição em uma linha e sem ponto e vírgula.");
+            }
+
+            StringBuilder linha = new StringBuilder();
+            linha.append(solicitacao.getId()).append(';')
+                    .append(solicitacao.getDataCriacao()).append(';')
+                    .append(descricao).append(';')
+                    .append(solicitacao.getStatus().name()).append(';')
+                    .append(solicitacao.getItens().size()).append(';');
+
+            for (ItemSolicitacao item : solicitacao.getItens()) {
+                Produto produto = item.getProduto();
+
+                if (produto == null) {
+                    throw new IllegalArgumentException("A solicitação tem um item sem produto.");
+                }
+
+                linha.append(produto.getId()).append(';')
+                        .append(item.getQuantidade()).append(';');
+            }
+
+            linhas.add(linha.toString());
+        }
+
+        try {
+            Path pasta = Files.createDirectories(caminhoArquivo.getParent());
+            Path temporario = Files.createTempFile(pasta, "solicitacoes-", ".tmp");
+
+            try {
+                Files.write(temporario, linhas);
+                Files.move(temporario, caminhoArquivo,
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporario);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não foi possível salvar as solicitações.", e);
         }
     }
 

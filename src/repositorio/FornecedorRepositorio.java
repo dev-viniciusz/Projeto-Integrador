@@ -1,8 +1,10 @@
 package repositorio;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,20 +21,51 @@ public class FornecedorRepositorio {
             }
 
             String linha = fornecedor.getId() + ";"
-                         + fornecedor.getNome() + ";"
-                         + fornecedor.getCnpj() + ";"
-                         + fornecedor.getTelefone() + ";"
-                         + fornecedor.getEmail() + ";"
-                         + fornecedor.getEndereco() + "\n";
+                    + fornecedor.getNome() + ";"
+                    + fornecedor.getCnpj() + ";"
+                    + fornecedor.getTelefone() + ";"
+                    + fornecedor.getEmail() + ";"
+                    + fornecedor.getEndereco() + "\n";
 
             Files.writeString(
-                caminhoArquivo,
-                linha,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND
+                    caminhoArquivo,
+                    linha,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
             );
         } catch (IOException e) {
             System.out.println("Erro ao salvar fornecedor: " + e.getMessage());
+        }
+    }
+
+    public void salvarTodos(List<Fornecedor> fornecedores) {
+        List<String> linhas = new ArrayList<>();
+
+        for (Fornecedor fornecedor : fornecedores) {
+            String[] campos = {
+                fornecedor.getNome(),
+                fornecedor.getCnpj(),
+                fornecedor.getTelefone(),
+                fornecedor.getEmail(),
+                fornecedor.getEndereco()
+            };
+
+            linhas.add(fornecedor.getId() + ";" + String.join(";", campos));
+        }
+
+        try {
+            Path pasta = Files.createDirectories(caminhoArquivo.getParent());
+            Path temporario = Files.createTempFile(pasta, "fornecedores-", ".tmp");
+
+            try {
+                Files.write(temporario, linhas);
+                Files.move(temporario, caminhoArquivo,
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporario);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não foi possível salvar os fornecedores.", e);
         }
     }
 
