@@ -24,7 +24,7 @@ import servico.ComparadorCotacoes;
  *
  * @author Vinícius
  */
-public class TelaPrincipal extends javax.swing.JFrame {
+public class TelaFornecedor extends javax.swing.JFrame {
 
     private final List<Fornecedor> fornecedores = new ArrayList<>();
     private final List<Produto> produtos = new ArrayList<>();
@@ -39,7 +39,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private SolicitacaoCompra solicitacaoComparada;
 
-    public TelaPrincipal() {
+    public TelaFornecedor() {
         initComponents();
 
         JTable[] tabelas = {
@@ -105,8 +105,10 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         abasSistema.setBackground(new java.awt.Color(204, 204, 204));
         abasSistema.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        abasSistema.setOpaque(true);
 
-        painelFornecedores.setBackground(new java.awt.Color(255, 255, 255));
+        painelFornecedores.setBackground(new java.awt.Color(133, 236, 170));
+        painelFornecedores.setForeground(new java.awt.Color(255, 255, 255));
 
         cadastrarFornecedor.setBackground(new java.awt.Color(204, 255, 204));
         cadastrarFornecedor.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -123,7 +125,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         excluirFornecedor.setText("Excluir");
         excluirFornecedor.addActionListener(this::excluirFornecedorActionPerformed);
 
-        tabelaFornecedores.setBackground(new java.awt.Color(204, 204, 204));
+        tabelaFornecedores.setBackground(new java.awt.Color(102, 181, 243));
         tabelaFornecedores.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -177,9 +179,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addContainerGap(238, Short.MAX_VALUE))
         );
 
-        abasSistema.addTab("Fornecedores", painelFornecedores);
+        abasSistema.addTab("<html><font color=\"#006600\">Fornecedores</font></html>", painelFornecedores);
 
-        painelProdutos.setBackground(new java.awt.Color(255, 255, 255));
+        painelProdutos.setBackground(new java.awt.Color(133, 236, 170));
 
         cadastrarProduto.setBackground(new java.awt.Color(204, 255, 204));
         cadastrarProduto.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -191,15 +193,23 @@ public class TelaPrincipal extends javax.swing.JFrame {
         editarProduto.setText("Editar");
         editarProduto.addActionListener(this::editarProdutoActionPerformed);
 
-        tabelaProdutos.setBackground(new java.awt.Color(204, 204, 204));
+        tabelaProdutos.setBackground(new java.awt.Color(102, 181, 243));
         tabelaProdutos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "ID", "Nome", "Descrição", "Unidade"
+                "ID", "Nome", "Descrição", "Categoria"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         rolagemProdutos.setViewportView(tabelaProdutos);
         if (tabelaProdutos.getColumnModel().getColumnCount() > 0) {
             tabelaProdutos.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -232,9 +242,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addContainerGap(413, Short.MAX_VALUE))
         );
 
-        abasSistema.addTab("Produtos", painelProdutos);
+        abasSistema.addTab("<html><font color=\"#006600\">Produtos</font></html>", painelProdutos);
 
-        painelSolicitacoes.setBackground(new java.awt.Color(255, 255, 255));
+        painelSolicitacoes.setBackground(new java.awt.Color(133, 236, 170));
 
         novaSolicitacao.setBackground(new java.awt.Color(204, 255, 204));
         novaSolicitacao.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -251,7 +261,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         alterarStatus.setText("Alterar Status");
         alterarStatus.addActionListener(this::alterarStatusActionPerformed);
 
-        tabelaSolicitacoes.setBackground(new java.awt.Color(204, 204, 204));
+        tabelaSolicitacoes.setBackground(new java.awt.Color(102, 181, 243));
         tabelaSolicitacoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -259,7 +269,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
             new String [] {
                 "ID", "Data", "Descrição", "Status", "Itens"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.Object.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         rolagemSolicitacoes.setViewportView(tabelaSolicitacoes);
         if (tabelaSolicitacoes.getColumnModel().getColumnCount() > 0) {
             tabelaSolicitacoes.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -296,9 +314,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addContainerGap(413, Short.MAX_VALUE))
         );
 
-        abasSistema.addTab("Solicitações", painelSolicitacoes);
+        abasSistema.addTab("<html><font color=\"#006600\">Solicitações</font></html>", painelSolicitacoes);
 
-        painelCotacoes.setBackground(new java.awt.Color(255, 255, 255));
+        painelCotacoes.setBackground(new java.awt.Color(133, 236, 170));
 
         novaCotacao.setBackground(new java.awt.Color(204, 255, 204));
         novaCotacao.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -310,15 +328,23 @@ public class TelaPrincipal extends javax.swing.JFrame {
         verItensCotacoes.setText("Ver itens");
         verItensCotacoes.addActionListener(this::verItensCotacoesActionPerformed);
 
-        tabelaCotacoes.setBackground(new java.awt.Color(204, 204, 204));
+        tabelaCotacoes.setBackground(new java.awt.Color(102, 181, 243));
         tabelaCotacoes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "ID", "Solicitação", "Fornecedor", "Emissão", "Prazo (dias)", "Frete", "Total"
+                "ID", "Solicitação", "Fornecedor", "Emissão", "Prazo (dias)", "Endereço", "Total"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.Object.class, java.lang.String.class, java.lang.Object.class, java.lang.String.class, java.lang.Double.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         rolagemCotacoes.setViewportView(tabelaCotacoes);
         if (tabelaCotacoes.getColumnModel().getColumnCount() > 0) {
             tabelaCotacoes.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -327,7 +353,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
             tabelaCotacoes.getColumnModel().getColumn(3).setPreferredWidth(45);
             tabelaCotacoes.getColumnModel().getColumn(4).setPreferredWidth(45);
             tabelaCotacoes.getColumnModel().getColumn(5).setPreferredWidth(45);
-            tabelaCotacoes.getColumnModel().getColumn(5).setHeaderValue("Endereço");
             tabelaCotacoes.getColumnModel().getColumn(6).setPreferredWidth(45);
         }
 
@@ -337,11 +362,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
             painelCotacoesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(painelCotacoesLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(novaCotacao)
-                .addGap(18, 18, 18)
-                .addComponent(verItensCotacoes)
-                .addGap(362, 1058, Short.MAX_VALUE))
-            .addComponent(rolagemCotacoes)
+                .addGroup(painelCotacoesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(painelCotacoesLayout.createSequentialGroup()
+                        .addComponent(novaCotacao)
+                        .addGap(18, 18, 18)
+                        .addComponent(verItensCotacoes)
+                        .addGap(362, 1058, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelCotacoesLayout.createSequentialGroup()
+                        .addComponent(rolagemCotacoes)
+                        .addContainerGap())))
         );
         painelCotacoesLayout.setVerticalGroup(
             painelCotacoesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -350,14 +379,14 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addGroup(painelCotacoesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(novaCotacao)
                     .addComponent(verItensCotacoes))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(rolagemCotacoes, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(413, Short.MAX_VALUE))
+                .addContainerGap(419, Short.MAX_VALUE))
         );
 
-        abasSistema.addTab("Cotações", painelCotacoes);
+        abasSistema.addTab("<html><font color=\"#006600\">Cotações</font></html>", painelCotacoes);
 
-        painelComparacao.setBackground(new java.awt.Color(255, 255, 255));
+        painelComparacao.setBackground(new java.awt.Color(133, 236, 170));
 
         comparar.setBackground(new java.awt.Color(204, 255, 204));
         comparar.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -369,7 +398,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         verItensComparacao.setText("Ver itens");
         verItensComparacao.addActionListener(this::verItensComparacaoActionPerformed);
 
-        tabelaComparacao.setBackground(new java.awt.Color(204, 204, 204));
+        tabelaComparacao.setBackground(new java.awt.Color(102, 181, 243));
         tabelaComparacao.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -377,7 +406,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
             new String [] {
                 "ID", "Fornecedor", "Prazo (dias)", "Frete", "Total"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.Object.class, java.lang.Object.class, java.lang.Double.class, java.lang.Double.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         rolagemComparacao.setViewportView(tabelaComparacao);
         if (tabelaComparacao.getColumnModel().getColumnCount() > 0) {
             tabelaComparacao.getColumnModel().getColumn(0).setPreferredWidth(20);
@@ -411,7 +448,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addContainerGap(413, Short.MAX_VALUE))
         );
 
-        abasSistema.addTab("Comparação", painelComparacao);
+        abasSistema.addTab("<html><font color=\"#006600\">Comparação</font></html>", painelComparacao);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -539,7 +576,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_editarFornecedorActionPerformed
 
     private void cadastrarProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cadastrarProdutoActionPerformed
-        String[] campos = {"Nome", "Descrição", "Unidade de medida"};
+        String[] campos = {"Nome", "Descrição", "Categoria"};
         String[] valores = {"", "", ""};
 
         for (int i = 0; i < campos.length; i++) {
@@ -560,7 +597,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
             DefaultTableModel tabela = (DefaultTableModel) tabelaProdutos.getModel();
             tabela.addRow(new Object[]{
                 produto.getId(), produto.getNome(), produto.getDescricao(),
-                produto.getUnidadeMedida()
+                produto.getCategoria()
             });
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
@@ -577,9 +614,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
         int linha = tabelaProdutos.convertRowIndexToModel(selecionada);
         Produto produto = produtos.get(linha);
 
-        String[] campos = {"Nome", "Descrição", "Unidade de medida"};
+        String[] campos = {"Nome", "Descrição", "Categoria"};
         String[] valores = {
-            produto.getNome(), produto.getDescricao(), produto.getUnidadeMedida()
+            produto.getNome(), produto.getDescricao(), produto.getCategoria()
         };
 
         for (int i = 0; i < campos.length; i++) {
@@ -595,7 +632,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
             tabelaProdutos.getModel().setValueAt(produto.getNome(), linha, 1);
             tabelaProdutos.getModel().setValueAt(produto.getDescricao(), linha, 2);
-            tabelaProdutos.getModel().setValueAt(produto.getUnidadeMedida(), linha, 3);
+            tabelaProdutos.getModel().setValueAt(produto.getCategoria(), linha, 3);
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }
@@ -696,7 +733,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         for (ItemSolicitacao item : solicitacao.getItens()) {
             texto.append(item.getProduto().getNome())
                     .append(" | Quantidade: ").append(item.getQuantidade())
-                    .append(" ").append(item.getProduto().getUnidadeMedida())
+                    .append(" | Categoria: ").append(item.getProduto().getCategoria())
                     .append('\n');
         }
 
@@ -922,7 +959,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaPrincipal().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new TelaFornecedor().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

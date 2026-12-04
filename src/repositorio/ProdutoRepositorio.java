@@ -24,7 +24,7 @@ public class ProdutoRepositorio {
             String linha = produto.getId() + ";"
                     + produto.getNome() + ";"
                     + produto.getDescricao() + ";"
-                    + produto.getUnidadeMedida() + "\n";
+                    + produto.getCategoria() + "\n";
 
             Files.writeString(
                     caminhoArquivo,
@@ -44,7 +44,7 @@ public class ProdutoRepositorio {
             String[] campos = {
                 produto.getNome(),
                 produto.getDescricao(),
-                produto.getUnidadeMedida()
+                produto.getCategoria()
             };
 
             for (String campo : campos) {
@@ -89,9 +89,9 @@ public class ProdutoRepositorio {
                         Integer id = Integer.parseInt(partes[0]);
                         String nome = partes[1];
                         String descricao = partes[2];
-                        String unidadeMedida = partes[3];
+                        String categoria = partes[3];
 
-                        Produto p = new Produto(id, nome, descricao, unidadeMedida);
+                        Produto p = new Produto(id, nome, descricao, categoria);
                         lista.add(p);
                     }
                 }
