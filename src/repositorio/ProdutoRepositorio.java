@@ -20,11 +20,11 @@ public class ProdutoRepositorio {
                 Files.createDirectories(caminhoArquivo.getParent());
             }
 
-            // Formato do registo: ID;NOME;DESCRICAO;UNIDADE_MEDIDA
             String linha = produto.getId() + ";"
                     + produto.getNome() + ";"
-                    + produto.getDescricao() + ";"
-                    + produto.getUnidadeMedida() + "\n";
+                    + produto.getCategoria() + ";"
+                    + produto.getPrecoUnitario() + ";"
+                    + produto.getFornecedorId() + "\n";
 
             Files.writeString(
                     caminhoArquivo,
@@ -34,42 +34,6 @@ public class ProdutoRepositorio {
             );
         } catch (IOException e) {
             System.out.println("Erro ao salvar produto: " + e.getMessage());
-        }
-    }
-
-    public void salvarTodos(List<Produto> produtos) {
-        List<String> linhas = new ArrayList<>();
-
-        for (Produto produto : produtos) {
-            String[] campos = {
-                produto.getNome(),
-                produto.getDescricao(),
-                produto.getUnidadeMedida()
-            };
-
-            for (String campo : campos) {
-                if (campo.contains(";") || campo.contains("\n") || campo.contains("\r")) {
-                    throw new IllegalArgumentException(
-                            "Preencha os campos em uma linha e sem ponto e vírgula.");
-                }
-            }
-
-            linhas.add(produto.getId() + ";" + String.join(";", campos));
-        }
-
-        try {
-            Path pasta = Files.createDirectories(caminhoArquivo.getParent());
-            Path temporario = Files.createTempFile(pasta, "produtos-", ".tmp");
-
-            try {
-                Files.write(temporario, linhas);
-                Files.move(temporario, caminhoArquivo,
-                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } finally {
-                Files.deleteIfExists(temporario);
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Não foi possível salvar os produtos.", e);
         }
     }
 
@@ -85,18 +49,18 @@ public class ProdutoRepositorio {
             for (String linha : linhas) {
                 if (!linha.trim().isEmpty()) {
                     String[] partes = linha.split(";");
-                    if (partes.length >= 4) {
-                        Integer id = Integer.parseInt(partes[0]);
+                    if (partes.length >= 5) {
+                        int id = Integer.parseInt(partes[0]);
                         String nome = partes[1];
-                        String descricao = partes[2];
-                        String unidadeMedida = partes[3];
+                        String categoria = partes[2];
+                        double preco = Double.parseDouble(partes[3]);
+                        int fornecedorId = Integer.parseInt(partes[4]);
 
-                        Produto p = new Produto(id, nome, descricao, unidadeMedida);
-                        lista.add(p);
+                        lista.add(new Produto(id, nome, categoria, preco, fornecedorId));
                     }
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Erro ao ler produtos: " + e.getMessage());
         }
 

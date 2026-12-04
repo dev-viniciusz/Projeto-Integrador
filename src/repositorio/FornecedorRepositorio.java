@@ -25,7 +25,8 @@ public class FornecedorRepositorio {
                     + fornecedor.getCnpj() + ";"
                     + fornecedor.getTelefone() + ";"
                     + fornecedor.getEmail() + ";"
-                    + fornecedor.getEndereco() + "\n";
+                    + fornecedor.getEndereco() + ";"
+                    + fornecedor.getValorFrete() + "\n";
 
             Files.writeString(
                     caminhoArquivo,
@@ -47,7 +48,8 @@ public class FornecedorRepositorio {
                 fornecedor.getCnpj(),
                 fornecedor.getTelefone(),
                 fornecedor.getEmail(),
-                fornecedor.getEndereco()
+                fornecedor.getEndereco(),
+                String.valueOf(fornecedor.getValorFrete())
             };
 
             linhas.add(fornecedor.getId() + ";" + String.join(";", campos));
@@ -81,20 +83,21 @@ public class FornecedorRepositorio {
             for (String linha : linhas) {
                 if (!linha.trim().isEmpty()) {
                     String[] partes = linha.split(";");
-                    if (partes.length >= 6) {
+                    if (partes.length >= 7) {
                         Integer id = Integer.parseInt(partes[0]);
                         String nome = partes[1];
                         String cnpj = partes[2];
                         String telefone = partes[3];
                         String email = partes[4];
                         String endereco = partes[5];
+                        double valorFrete = Double.parseDouble(partes[6]);
 
-                        Fornecedor f = new Fornecedor(id, nome, cnpj, telefone, email, endereco);
+                        Fornecedor f = new Fornecedor(id, nome, cnpj, telefone, email, endereco, valorFrete);
                         lista.add(f);
                     }
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Erro ao ler fornecedores: " + e.getMessage());
         }
 

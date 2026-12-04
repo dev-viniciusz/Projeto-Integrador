@@ -8,21 +8,26 @@ public class Fornecedor {
     private String telefone;
     private String email;
     private String endereco;
+    private double valorFrete;
 
     public Fornecedor(int id, String nome, String cnpj,
-                      String telefone, String email, String endereco) {
+                      String telefone, String email, String endereco, double valorFrete) {
         if (id <= 0) {
             throw new IllegalArgumentException("O ID deve ser maior que zero.");
         }
 
         this.id = id;
-        atualizar(nome, cnpj, telefone, email, endereco);
+        atualizar(nome, cnpj, telefone, email, endereco, valorFrete);
     }
 
     public final void atualizar(String nome, String cnpj, String telefone,
-                                String email, String endereco) {
+                                String email, String endereco, double valorFrete) {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Informe o nome do fornecedor.");
+        }
+
+        if (valorFrete < 0) {
+            throw new IllegalArgumentException("O valor do frete não pode ser negativo.");
         }
 
         String cnpjNormalizado = normalizarCnpj(cnpj);
@@ -32,6 +37,7 @@ public class Fornecedor {
         this.telefone = limparCampo(telefone);
         this.email = limparCampo(email);
         this.endereco = limparCampo(endereco);
+        this.valorFrete = valorFrete;
     }
 
     private static String normalizarCnpj(String cnpj) {
@@ -73,5 +79,14 @@ public class Fornecedor {
 
     public String getEndereco() {
         return endereco;
+    }
+
+    public double getValorFrete() {
+        return valorFrete;
+    }
+
+    @Override
+    public String toString() {
+        return nome + " (CNPJ: " + cnpj + ")";
     }
 }
