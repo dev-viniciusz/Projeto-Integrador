@@ -13,7 +13,6 @@ import java.util.Objects;
 import modelo.ItemSolicitacao;
 import modelo.Produto;
 import modelo.SolicitacaoCompra;
-import modelo.StatusSolicitacao;
 
 public class SolicitacaoCompraRepositorio {
 
@@ -27,12 +26,11 @@ public class SolicitacaoCompraRepositorio {
             }
 
             // Formato do cabeçalho da solicitação:
-            // ID;DATA_CRIACAO;DESCRICAO;STATUS;QTD_ITENS
+            // ID;DATA_CRIACAO;DESCRICAO;QTD_ITENS
             StringBuilder sb = new StringBuilder();
             sb.append(solicitacao.getId()).append(";")
                     .append(solicitacao.getDataCriacao()).append(";")
                     .append(solicitacao.getDescricao()).append(";")
-                    .append(solicitacao.getStatus() != null ? solicitacao.getStatus().name() : "").append(";")
                     .append(solicitacao.getItens().size()).append(";");
 
             // Gravação dos itens na mesma linha:
@@ -70,7 +68,6 @@ public class SolicitacaoCompraRepositorio {
             linha.append(solicitacao.getId()).append(';')
                     .append(solicitacao.getDataCriacao()).append(';')
                     .append(descricao).append(';')
-                    .append(solicitacao.getStatus().name()).append(';')
                     .append(solicitacao.getItens().size()).append(';');
 
             for (ItemSolicitacao item : solicitacao.getItens()) {
@@ -110,7 +107,6 @@ public class SolicitacaoCompraRepositorio {
             return lista;
         }
 
-        // Carrega os produtos para associar os objetos pelo ID
         List<Produto> produtos = produtoRepo.carregarTodos();
 
         try {
@@ -118,27 +114,23 @@ public class SolicitacaoCompraRepositorio {
             for (String linha : linhas) {
                 if (!linha.trim().isEmpty()) {
                     String[] partes = linha.split(";");
-                    if (partes.length >= 5) {
+                    if (partes.length >= 4) {
                         Integer id = Integer.parseInt(partes[0]);
                         LocalDate dataCriacao = LocalDate.parse(partes[1]);
                         String descricao = partes[2];
-                        StatusSolicitacao status = StatusSolicitacao.valueOf(partes[3]);
-                        int qtdItens = Integer.parseInt(partes[4]);
+                        int qtdItens = Integer.parseInt(partes[3]);
 
                         SolicitacaoCompra solicitacao = new SolicitacaoCompra();
                         solicitacao.setId(id);
                         solicitacao.setDataCriacao(dataCriacao);
                         solicitacao.setDescricao(descricao);
-                        solicitacao.setStatus(status);
 
-                        // Lê os itens salvos na linha
-                        int indiceAtual = 5;
+                        int indiceAtual = 4;
                         for (int i = 0; i < qtdItens; i++) {
                             if (indiceAtual + 1 < partes.length) {
                                 Integer idProduto = Integer.parseInt(partes[indiceAtual]);
                                 double quantidade = Double.parseDouble(partes[indiceAtual + 1]);
 
-                                // Busca o Produto correspondente usando Objects.equals (seguro contra nulos e tipos Integer/int)
                                 Produto produtoEncontrado = null;
                                 for (Produto p : produtos) {
                                     if (Objects.equals(p.getId(), idProduto)) {

@@ -9,14 +9,12 @@ public class SolicitacaoCompra {
     private Integer id;
     private LocalDate dataCriacao;
     private String descricao;
-    private StatusSolicitacao status;
     private List<ItemSolicitacao> itens;
 
     // Construtor padrão (obrigatório para o repositório instanciar a classe vazia)
     public SolicitacaoCompra() {
         this.itens = new ArrayList<>();
         this.dataCriacao = LocalDate.now();
-        this.status = StatusSolicitacao.ABERTA;
     }
 
     // Construtor parametrizado
@@ -70,14 +68,6 @@ public class SolicitacaoCompra {
         this.descricao = descricao;
     }
 
-    public StatusSolicitacao getStatus() {
-        return status;
-    }
-
-    public void setStatus(StatusSolicitacao status) {
-        this.status = status;
-    }
-
     public List<ItemSolicitacao> getItens() {
         return itens;
     }
@@ -88,6 +78,6 @@ public class SolicitacaoCompra {
 
     @Override
     public String toString() {
-        return "#" + id + " - " + descricao + " (" + status + ")";
+        return "#" + id + " - " + descricao;
     }
 }

@@ -38,14 +38,13 @@ public class CotacaoRepositorio {
               .append(cotacao.getItens().size()).append(";");
 
             // Gravação dos itens na mesma linha:
-            // ID_PRODUTO;QUANTIDADE;PRECO_UNITARIO;QTD_MIN_DESC;PERC_DESC;DISPONIBILIDADE
+            // ID_PRODUTO;QUANTIDADE;PRECO_UNITARIO;QTD_MIN_DESC;PERC_DESC
             for (ItemCotacao item : cotacao.getItens()) {
                 sb.append(item.getProduto() != null ? item.getProduto().getId() : "").append(";")
                   .append(item.getQuantidade()).append(";")
                   .append(item.getPrecoUnitario()).append(";")
                   .append(item.getQuantidadeMinimaDesconto()).append(";")
-                  .append(item.getPercentualDesconto()).append(";")
-                  .append(item.getDisponibilidade().name()).append(";");
+                  .append(item.getPercentualDesconto()).append(";");
             }
             sb.append("\n");
 
@@ -67,7 +66,6 @@ public class CotacaoRepositorio {
             return lista;
         }
 
-        // Carrega as listas de referência para vincular os objetos (Fornecedor, Produto, Solicitação)
         List<Fornecedor> fornecedores = fornecedorRepo.carregarTodos();
         List<SolicitacaoCompra> solicitacoes = solicitacaoRepo.carregarTodas();
         List<Produto> produtos = produtoRepo.carregarTodos();
@@ -81,12 +79,10 @@ public class CotacaoRepositorio {
                         Integer id = Integer.parseInt(partes[0]);
                         Integer idFornecedor = Integer.parseInt(partes[1]);
                         Integer idSolicitacao = Integer.parseInt(partes[2]);
-                        // partes[3] = dataEmissao (LocalDate)
                         int prazoEntregaDias = Integer.parseInt(partes[4]);
                         double valorFrete = Double.parseDouble(partes[5]);
                         int qtdItens = Integer.parseInt(partes[6]);
 
-                        // 1. Busca o Fornecedor correspondente usando Objects.equals
                         Fornecedor fornecedorEncontrado = null;
                         for (Fornecedor f : fornecedores) {
                             if (Objects.equals(f.getId(), idFornecedor)) {
@@ -95,7 +91,6 @@ public class CotacaoRepositorio {
                             }
                         }
 
-                        // 2. Busca a Solicitação de Compra correspondente usando Objects.equals
                         SolicitacaoCompra solicitacaoEncontrada = null;
                         for (SolicitacaoCompra s : solicitacoes) {
                             if (Objects.equals(s.getId(), idSolicitacao)) {
@@ -106,18 +101,15 @@ public class CotacaoRepositorio {
 
                         Cotacao cotacao = new Cotacao(id, fornecedorEncontrado, solicitacaoEncontrada, prazoEntregaDias, valorFrete);
 
-                        // Lê cada item da cotação armazenado na linha
                         int indiceAtual = 7;
                         for (int i = 0; i < qtdItens; i++) {
-                            if (indiceAtual + 5 < partes.length) {
+                            if (indiceAtual + 4 < partes.length) {
                                 Integer idProduto = Integer.parseInt(partes[indiceAtual]);
                                 double quantidade = Double.parseDouble(partes[indiceAtual + 1]);
                                 double precoUnitario = Double.parseDouble(partes[indiceAtual + 2]);
                                 double qtdMinDesc = Double.parseDouble(partes[indiceAtual + 3]);
                                 double percDesc = Double.parseDouble(partes[indiceAtual + 4]);
-                                Disponibilidade disp = Disponibilidade.valueOf(partes[indiceAtual + 5]);
 
-                                // 3. Busca o Produto do Item pelo ID usando Objects.equals
                                 Produto produtoEncontrado = null;
                                 for (Produto p : produtos) {
                                     if (Objects.equals(p.getId(), idProduto)) {
@@ -128,11 +120,11 @@ public class CotacaoRepositorio {
 
                                 ItemCotacao item = new ItemCotacao(
                                     produtoEncontrado, quantidade, precoUnitario, 
-                                    qtdMinDesc, percDesc, disp
+                                    qtdMinDesc, percDesc
                                 );
                                 cotacao.adicionarItem(item);
 
-                                indiceAtual += 6;
+                                indiceAtual += 5;
                             }
                         }
 

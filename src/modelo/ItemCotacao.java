@@ -7,23 +7,19 @@ public class ItemCotacao {
     private double precoUnitario;
     private double quantidadeMinimaDesconto;
     private double percentualDesconto; // Exemplo: 10.0 para 10%
-    private Disponibilidade disponibilidade;
 
     // Construtor padrão
     public ItemCotacao() {
-        this.disponibilidade = Disponibilidade.DISPONIVEL;
     }
 
     // Construtor parametrizado completo
     public ItemCotacao(Produto produto, double quantidade, double precoUnitario,
-                       double quantidadeMinimaDesconto, double percentualDesconto,
-                       Disponibilidade disponibilidade) {
+                       double quantidadeMinimaDesconto, double percentualDesconto) {
         this.produto = produto;
         setQuantidade(quantidade);
         setPrecoUnitario(precoUnitario);
         setQuantidadeMinimaDesconto(quantidadeMinimaDesconto);
         setPercentualDesconto(percentualDesconto);
-        this.disponibilidade = disponibilidade;
     }
 
     // Método para calcular o valor do desconto em reais
@@ -36,7 +32,6 @@ public class ItemCotacao {
     }
 
     // Método que calcula o subtotal (valor bruto menos o desconto)
-    // Retorna double para alinhar com a classe Cotacao.java e eliminar erros do operador binary '+'
     public double calcularSubtotal() {
         double valorBruto = quantidade * precoUnitario;
         return valorBruto - calcularDesconto();
@@ -97,9 +92,5 @@ public class ItemCotacao {
         } else {
             System.out.println("Percentual de desconto inválido!");
         }
-    }
-
-    public Disponibilidade getDisponibilidade() {
-        return disponibilidade;
     }
 }
