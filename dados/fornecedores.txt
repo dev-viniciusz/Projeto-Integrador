@@ -1,2 +1,1 @@
-1;Carlos Motopeças;11111111111111;62 9999 88888;carlos@gmail.com;Rua 10, seto pindamonhagaba, numero 67;50.0
-2;dfg;11111111111111;;;;4.0
+1;Carlos MotoPeças;46914596000136;62 99998888;carlosmotopecas@gmail.com;Rua 44, setor Central, numero 100;30.0

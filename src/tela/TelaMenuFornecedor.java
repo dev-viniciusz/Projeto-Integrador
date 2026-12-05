@@ -53,10 +53,10 @@ public class TelaMenuFornecedor extends javax.swing.JFrame {
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(168, 168, 168)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(175, Short.MAX_VALUE)
                 .addComponent(jLabel1)
-                .addContainerGap(174, Short.MAX_VALUE))
+                .addGap(167, 167, 167))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -132,10 +132,8 @@ public class TelaMenuFornecedor extends javax.swing.JFrame {
             );
             return;
         }    
-            // Quando criarmos a tela real, descomentamos:
-            // new TelaCadastroProduto().setVisible(true);
-            // this.dispose();
-            JOptionPane.showMessageDialog(this, "Em breve: Tela de Cadastro de Produtos", "Navegação", JOptionPane.INFORMATION_MESSAGE);
+            new TelaCadastroProduto().setVisible(true);
+            this.dispose();
     }//GEN-LAST:event_btnCadastrarProdutosActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
