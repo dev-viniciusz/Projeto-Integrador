@@ -1,2 +1,5 @@
 1;Motor Honda;Motor para motos honda 2005 a 2018;OUTROS;2800.0;1
-2;Kit Reparo Pneus para Moto;Kit de reparo de pneus para motocicleta contendo: 1 maleta organizadora; 5 macarrões; Ferramenta preparação e aplicação; 1 cola; 1 estilete;FERRAMENTAS;35.0;1
+2;Kit Reparo Pneus para Moto;Kit de reparo de pneus para motocicleta contendo: 1 maleta organizadora, 5 macarrões, Ferramenta preparação e aplicação, 1 cola, 1 estilete;FERRAMENTAS;35.0;1
+3;Mouse Óptico USB;Mouse Óptico USB para uso em PC, Notebook, Desktop, Home Office ou Escritório;ELETRONICOS;28.0;2
+4;Mouse Óptico USB;Mouse Óptico USB para uso em PC, Notebook, Desktop, Home Office ou Escritório;ELETRONICOS;27.0;3
+5;Mouse Óptico USB;Mouse Óptico USB para uso em PC, Notebook, Desktop, Home Office ou Escritório;ELETRONICOS;32.0;4

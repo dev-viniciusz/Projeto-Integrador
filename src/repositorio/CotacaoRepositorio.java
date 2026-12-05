@@ -10,7 +10,6 @@ import java.util.Objects;
 import modelo.Cotacao;
 import modelo.Fornecedor;
 import modelo.ItemCotacao;
-import modelo.Produto;
 import modelo.SolicitacaoCompra;
 
 public class CotacaoRepositorio {
@@ -18,7 +17,6 @@ public class CotacaoRepositorio {
     private final Path caminhoArquivo = Path.of("dados", "cotacoes.txt");
     private final FornecedorRepositorio fornecedorRepo = new FornecedorRepositorio();
     private final SolicitacaoCompraRepositorio solicitacaoRepo = new SolicitacaoCompraRepositorio();
-    private final ProdutoRepositorio produtoRepo = new ProdutoRepositorio();
 
     public void salvar(Cotacao cotacao) {
         try {
@@ -27,24 +25,23 @@ public class CotacaoRepositorio {
             }
 
             // Formato do cabeçalho da cotação:
-            // ID;ID_FORNECEDOR;ID_SOLICITACAO;DATA_EMISSAO;PRAZO_DIAS;VALOR_FRETE;QTD_ITENS
+            // ID;ID_FORNECEDOR;ID_SOLICITACAO;DATA_EMISSAO;VALOR_FRETE;QTD_ITENS
             StringBuilder sb = new StringBuilder();
             sb.append(cotacao.getId()).append(";")
               .append(cotacao.getFornecedor() != null ? cotacao.getFornecedor().getId() : "").append(";")
               .append(cotacao.getSolicitacaoCompra() != null ? cotacao.getSolicitacaoCompra().getId() : "").append(";")
               .append(cotacao.getDataEmissao()).append(";")
-              .append(cotacao.getPrazoEntregaDias()).append(";")
               .append(cotacao.getValorFrete()).append(";")
               .append(cotacao.getItens().size()).append(";");
 
-            // Gravação dos itens na mesma linha:
-            // ID_PRODUTO;QUANTIDADE;PRECO_UNITARIO;QTD_MIN_DESC;PERC_DESC
+            // Gravação dos itens na mesma linha (sem descontos):
+            // ID_ITEM;ID_COTACAO;ID_PRODUTO;QUANTIDADE;PRECO_UNITARIO
             for (ItemCotacao item : cotacao.getItens()) {
-                sb.append(item.getProduto() != null ? item.getProduto().getId() : "").append(";")
+                sb.append(item.getId()).append(";")
+                  .append(cotacao.getId()).append(";")
+                  .append(item.getProdutoId()).append(";")
                   .append(item.getQuantidade()).append(";")
-                  .append(item.getPrecoUnitario()).append(";")
-                  .append(item.getQuantidadeMinimaDesconto()).append(";")
-                  .append(item.getPercentualDesconto()).append(";");
+                  .append(item.getPrecoUnitario()).append(";");
             }
             sb.append("\n");
 
@@ -68,20 +65,20 @@ public class CotacaoRepositorio {
 
         List<Fornecedor> fornecedores = fornecedorRepo.carregarTodos();
         List<SolicitacaoCompra> solicitacoes = solicitacaoRepo.carregarTodas();
-        List<Produto> produtos = produtoRepo.carregarTodos();
 
         try {
             List<String> linhas = Files.readAllLines(caminhoArquivo);
             for (String linha : linhas) {
                 if (!linha.trim().isEmpty()) {
                     String[] partes = linha.split(";");
-                    if (partes.length >= 7) {
+                    
+                    // 6 campos de cabeçalho: 0:ID, 1:Fornecedor, 2:Solicitação, 3:Data, 4:Frete, 5:QtdItens
+                    if (partes.length >= 6) {
                         Integer id = Integer.parseInt(partes[0]);
                         Integer idFornecedor = Integer.parseInt(partes[1]);
                         Integer idSolicitacao = Integer.parseInt(partes[2]);
-                        int prazoEntregaDias = Integer.parseInt(partes[4]);
-                        double valorFrete = Double.parseDouble(partes[5]);
-                        int qtdItens = Integer.parseInt(partes[6]);
+                        double valorFrete = Double.parseDouble(partes[4]);
+                        int qtdItens = Integer.parseInt(partes[5]);
 
                         Fornecedor fornecedorEncontrado = null;
                         for (Fornecedor f : fornecedores) {
@@ -99,28 +96,21 @@ public class CotacaoRepositorio {
                             }
                         }
 
-                        Cotacao cotacao = new Cotacao(id, fornecedorEncontrado, solicitacaoEncontrada, prazoEntregaDias, valorFrete);
+                        Cotacao cotacao = new Cotacao(id, fornecedorEncontrado, solicitacaoEncontrada, valorFrete);
 
-                        int indiceAtual = 7;
+                        // Itens começam a partir do índice 6
+                        int indiceAtual = 6;
                         for (int i = 0; i < qtdItens; i++) {
                             if (indiceAtual + 4 < partes.length) {
-                                Integer idProduto = Integer.parseInt(partes[indiceAtual]);
-                                double quantidade = Double.parseDouble(partes[indiceAtual + 1]);
-                                double precoUnitario = Double.parseDouble(partes[indiceAtual + 2]);
-                                double qtdMinDesc = Double.parseDouble(partes[indiceAtual + 3]);
-                                double percDesc = Double.parseDouble(partes[indiceAtual + 4]);
-
-                                Produto produtoEncontrado = null;
-                                for (Produto p : produtos) {
-                                    if (Objects.equals(p.getId(), idProduto)) {
-                                        produtoEncontrado = p;
-                                        break;
-                                    }
-                                }
+                                int idItem = Integer.parseInt(partes[indiceAtual]);
+                                int idCotacao = Integer.parseInt(partes[indiceAtual + 1]);
+                                int idProduto = Integer.parseInt(partes[indiceAtual + 2]);
+                                int quantidade = Integer.parseInt(partes[indiceAtual + 3]);
+                                double precoUnitario = Double.parseDouble(partes[indiceAtual + 4]);
 
                                 ItemCotacao item = new ItemCotacao(
-                                    produtoEncontrado, quantidade, precoUnitario, 
-                                    qtdMinDesc, percDesc
+                                    idItem, idCotacao, idProduto, 
+                                    quantidade, precoUnitario
                                 );
                                 cotacao.adicionarItem(item);
 

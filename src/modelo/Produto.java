@@ -22,6 +22,10 @@ public final class Produto {
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("Informe o nome do produto.");
         }
+        
+        if (nome.contains(";") || (descricao != null && descricao.contains(";"))) {
+        throw new IllegalArgumentException("O caractere ';' não é permitido no nome ou na descrição.");
+        }
 
         if (categoria == null) {
             throw new IllegalArgumentException("Selecione uma categoria válida para o produto.");

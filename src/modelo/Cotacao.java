@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Cotacao {
+
     private Integer id;
     private Fornecedor fornecedor;
     private SolicitacaoCompra solicitacaoCompra;
     private LocalDate dataEmissao;
-    private int prazoEntregaDias;
     private double valorFrete;
     private List<ItemCotacao> itens;
 
@@ -19,12 +19,16 @@ public class Cotacao {
     }
 
     // Construtor utilizado pelo CotacaoRepositorio
-    public Cotacao(Integer id, Fornecedor fornecedor, SolicitacaoCompra solicitacaoCompra, int prazoEntregaDias, double valorFrete) {
+    public Cotacao(Integer id, Fornecedor fornecedor, SolicitacaoCompra solicitacaoCompra, double valorFrete) {
         this();
+        
+        if (valorFrete < 0) {
+            throw new IllegalArgumentException("O valor do frete não pode ser negativo.");
+        }
+
         this.id = id;
         this.fornecedor = fornecedor;
         this.solicitacaoCompra = solicitacaoCompra;
-        this.prazoEntregaDias = prazoEntregaDias;
         this.valorFrete = valorFrete;
     }
 
@@ -37,12 +41,12 @@ public class Cotacao {
     public double calcularTotal() {
         double somaSubtotais = 0.0;
         for (ItemCotacao item : itens) {
-            somaSubtotais += item.calcularSubtotal();
+            somaSubtotais += item.getSubtotal(); // Corrigido de calcularSubtotal() para getSubtotal()
         }
         return somaSubtotais + valorFrete;
     }
 
-    // Getters e Setters
+    // Getters e Setters com validações
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -55,12 +59,16 @@ public class Cotacao {
     public LocalDate getDataEmissao() { return dataEmissao; }
     public void setDataEmissao(LocalDate dataEmissao) { this.dataEmissao = dataEmissao; }
 
-    public int getPrazoEntregaDias() { return prazoEntregaDias; }
-    public void setPrazoEntregaDias(int prazoEntregaDias) { this.prazoEntregaDias = prazoEntregaDias; }
-
     public double getValorFrete() { return valorFrete; }
-    public void setValorFrete(double valorFrete) { this.valorFrete = valorFrete; }
+    public void setValorFrete(double valorFrete) {
+        if (valorFrete < 0) {
+            throw new IllegalArgumentException("O valor do frete não pode ser negativo.");
+        }
+        this.valorFrete = valorFrete;
+    }
 
     public List<ItemCotacao> getItens() { return itens; }
-    public void setItens(List<ItemCotacao> itens) { this.itens = itens; }
+    public void setItens(List<ItemCotacao> itens) {
+        this.itens = (itens != null) ? itens : new ArrayList<>();
+    }
 }

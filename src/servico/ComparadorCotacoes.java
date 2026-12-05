@@ -1,57 +1,26 @@
 package servico;
 
 import java.util.List;
-import modelo.Cotacao;
+import modelo.ItemCotacao;
 
 public class ComparadorCotacoes {
 
-    // Identifica a cotação com o menor valor total (produtos + frete - descontos)
-    public Cotacao identificarMenorPreco(List<Cotacao> cotacoes) {
-        if (cotacoes == null || cotacoes.isEmpty()) {
-            return null;
+    public double calcularTotalCotacao(List<ItemCotacao> itens) {
+        double total = 0;
+        for (ItemCotacao item : itens) {
+            total += item.getSubtotal();
         }
-
-        Cotacao menor = cotacoes.get(0);
-        for (Cotacao c : cotacoes) {
-            if (c.calcularTotal() < menor.calcularTotal()) {
-                menor = c;
-            }
-        }
-        return menor;
+        return total;
     }
 
-    // Identifica a cotação com o menor valor de frete
-    public Cotacao identificarMenorFrete(List<Cotacao> cotacoes) {
-        if (cotacoes == null || cotacoes.isEmpty()) {
-            return null;
-        }
-
-        Cotacao menorFrete = cotacoes.get(0);
-        for (Cotacao c : cotacoes) {
-            if (c.getValorFrete() < menorFrete.getValorFrete()) {
-                menorFrete = c;
+    public int identificarMenorPreco(List<Double> totais) {
+        if (totais == null || totais.isEmpty()) return -1;
+        int indiceMenor = 0;
+        for (int i = 1; i < totais.size(); i++) {
+            if (totais.get(i) < totais.get(indiceMenor)) {
+                indiceMenor = i;
             }
         }
-        return menorFrete;
-    }
-
-    // Identifica a cotação com o menor prazo de entrega em dias
-    public Cotacao identificarMenorPrazo(List<Cotacao> cotacoes) {
-        if (cotacoes == null || cotacoes.isEmpty()) {
-            return null;
-        }
-
-        Cotacao menorPrazo = cotacoes.get(0);
-        for (Cotacao c : cotacoes) {
-            if (c.getPrazoEntregaDias() < menorPrazo.getPrazoEntregaDias()) {
-                menorPrazo = c;
-            }
-        }
-        return menorPrazo;
-    }
-
-    // Identifica a proposta recomendada (menor custo total)
-    public Cotacao identificarMelhorProposta(List<Cotacao> cotacoes) {
-        return identificarMenorPreco(cotacoes);
+        return indiceMenor;
     }
 }

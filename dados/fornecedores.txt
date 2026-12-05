@@ -1,1 +1,4 @@
 1;Carlos MotoPeças;46914596000136;62 99998888;carlosmotopecas@gmail.com;Rua 44, setor Central, numero 100;30.0
+2;TecnoMais Informática;59984059000104;62 9292 8383;tecnomais@gmail.com;Rua 100, Setor Sul, Nº 202;25.0
+3;Tech GYN Informática;66718443000120;62 9090 8080;techgyn@gmail.com;Rua João SIilva, Setor Central, Nº 152;50.0
+4;Bruno's Informática e Tecnologia;40470472000122;62 9988 7747;brunoinformatica@gmail.com;Rua 89, Setor Leste, Nº 67;15.0
