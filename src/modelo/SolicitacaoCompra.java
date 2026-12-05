@@ -1,83 +1,64 @@
 package modelo;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
-public class SolicitacaoCompra {
+public final class SolicitacaoCompra {
 
-    private Integer id;
+    private final int id;
+    private int produtoId;
+    private int quantidade;
     private LocalDate dataCriacao;
-    private String descricao;
-    private List<ItemSolicitacao> itens;
 
-    // Construtor padrão (obrigatório para o repositório instanciar a classe vazia)
-    public SolicitacaoCompra() {
-        this.itens = new ArrayList<>();
-        this.dataCriacao = LocalDate.now();
-    }
+    public SolicitacaoCompra(int id, int produtoId, int quantidade, LocalDate dataCriacao, String observacao) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("O ID da solicitação deve ser maior que zero.");
+        }
 
-    // Construtor parametrizado
-    public SolicitacaoCompra(Integer id, String descricao) {
-        this();
         this.id = id;
-        this.descricao = descricao;
+        atualizar(produtoId, quantidade, dataCriacao, observacao);
     }
 
-    // Métodos para manipulação da lista de itens
-    public void adicionarItem(ItemSolicitacao item) {
-        if (item != null) {
-            this.itens.add(item);
+    // Construtor utilitário sem observação (repassa texto vazio)
+    public SolicitacaoCompra(int id, int produtoId, int quantidade, LocalDate dataCriacao) {
+        this(id, produtoId, quantidade, dataCriacao, "");
+    }
+
+    public void atualizar(int produtoId, int quantidade, LocalDate dataCriacao, String observacao) {
+        if (produtoId <= 0) {
+            throw new IllegalArgumentException("Selecione um produto válido para a solicitação.");
         }
-    }
 
-    public void removerItem(ItemSolicitacao item) {
-        this.itens.remove(item);
-    }
-
-    public double calcularQuantidadeDeItens() {
-        double total = 0;
-        for (ItemSolicitacao item : itens) {
-            total += item.getQuantidade();
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException("A quantidade solicitada deve ser maior que zero.");
         }
-        return total;
+
+        if (observacao != null && observacao.contains(";")) {
+            throw new IllegalArgumentException("O caractere ';' não é permitido no campo de observação.");
+        }
+
+        this.produtoId = produtoId;
+        this.quantidade = quantidade;
+        this.dataCriacao = (dataCriacao == null) ? LocalDate.now() : dataCriacao;
     }
 
-    // Getters e Setters
-    public Integer getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
+    public int getProdutoId() {
+        return produtoId;
+    }
+
+    public int getQuantidade() {
+        return quantidade;
     }
 
     public LocalDate getDataCriacao() {
         return dataCriacao;
     }
 
-    public void setDataCriacao(LocalDate dataCriacao) {
-        this.dataCriacao = dataCriacao;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public List<ItemSolicitacao> getItens() {
-        return itens;
-    }
-
-    public void setItens(List<ItemSolicitacao> itens) {
-        this.itens = itens;
-    }
-
     @Override
     public String toString() {
-        return "#" + id + " - " + descricao;
+        return "#" + id + " - Produto ID: " + produtoId + " (Qtd: " + quantidade + ")";
     }
 }

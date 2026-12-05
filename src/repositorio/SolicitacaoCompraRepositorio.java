@@ -9,15 +9,11 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import modelo.ItemSolicitacao;
-import modelo.Produto;
 import modelo.SolicitacaoCompra;
 
 public class SolicitacaoCompraRepositorio {
 
     private final Path caminhoArquivo = Path.of("dados", "solicitacoes.txt");
-    private final ProdutoRepositorio produtoRepo = new ProdutoRepositorio();
 
     public void salvar(SolicitacaoCompra solicitacao) {
         try {
@@ -25,25 +21,15 @@ public class SolicitacaoCompraRepositorio {
                 Files.createDirectories(caminhoArquivo.getParent());
             }
 
-            // Formato do cabeçalho da solicitação:
-            // ID;DATA_CRIACAO;DESCRICAO;QTD_ITENS
-            StringBuilder sb = new StringBuilder();
-            sb.append(solicitacao.getId()).append(";")
-                    .append(solicitacao.getDataCriacao()).append(";")
-                    .append(solicitacao.getDescricao()).append(";")
-                    .append(solicitacao.getItens().size()).append(";");
-
-            // Gravação dos itens na mesma linha:
-            // ID_PRODUTO;QUANTIDADE
-            for (ItemSolicitacao item : solicitacao.getItens()) {
-                sb.append(item.getProduto() != null ? item.getProduto().getId() : "").append(";")
-                        .append(item.getQuantidade()).append(";");
-            }
-            sb.append("\n");
+            // Formato de gravação: ID;PRODUTO_ID;QUANTIDADE;DATA_CRIACAO
+            String linha = solicitacao.getId() + ";"
+                    + solicitacao.getProdutoId() + ";"
+                    + solicitacao.getQuantidade() + ";"
+                    + solicitacao.getDataCriacao() + "\n";
 
             Files.writeString(
                     caminhoArquivo,
-                    sb.toString(),
+                    linha,
                     StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND
             );
@@ -56,32 +42,12 @@ public class SolicitacaoCompraRepositorio {
         List<String> linhas = new ArrayList<>();
 
         for (SolicitacaoCompra solicitacao : solicitacoes) {
-            String descricao = solicitacao.getDescricao();
+            String linha = solicitacao.getId() + ";"
+                    + solicitacao.getProdutoId() + ";"
+                    + solicitacao.getQuantidade() + ";"
+                    + solicitacao.getDataCriacao();
 
-            if (descricao == null || descricao.contains(";")
-                    || descricao.contains("\n") || descricao.contains("\r")) {
-                throw new IllegalArgumentException(
-                        "Preencha a descrição em uma linha e sem ponto e vírgula.");
-            }
-
-            StringBuilder linha = new StringBuilder();
-            linha.append(solicitacao.getId()).append(';')
-                    .append(solicitacao.getDataCriacao()).append(';')
-                    .append(descricao).append(';')
-                    .append(solicitacao.getItens().size()).append(';');
-
-            for (ItemSolicitacao item : solicitacao.getItens()) {
-                Produto produto = item.getProduto();
-
-                if (produto == null) {
-                    throw new IllegalArgumentException("A solicitação tem um item sem produto.");
-                }
-
-                linha.append(produto.getId()).append(';')
-                        .append(item.getQuantidade()).append(';');
-            }
-
-            linhas.add(linha.toString());
+            linhas.add(linha);
         }
 
         try {
@@ -107,52 +73,22 @@ public class SolicitacaoCompraRepositorio {
             return lista;
         }
 
-        List<Produto> produtos = produtoRepo.carregarTodos();
-
         try {
             List<String> linhas = Files.readAllLines(caminhoArquivo);
             for (String linha : linhas) {
                 if (!linha.trim().isEmpty()) {
                     String[] partes = linha.split(";");
                     if (partes.length >= 4) {
-                        Integer id = Integer.parseInt(partes[0]);
-                        LocalDate dataCriacao = LocalDate.parse(partes[1]);
-                        String descricao = partes[2];
-                        int qtdItens = Integer.parseInt(partes[3]);
+                        int id = Integer.parseInt(partes[0].trim());
+                        int produtoId = Integer.parseInt(partes[1].trim());
+                        int quantidade = Integer.parseInt(partes[2].trim());
+                        LocalDate dataCriacao = LocalDate.parse(partes[3].trim());
 
-                        SolicitacaoCompra solicitacao = new SolicitacaoCompra();
-                        solicitacao.setId(id);
-                        solicitacao.setDataCriacao(dataCriacao);
-                        solicitacao.setDescricao(descricao);
-
-                        int indiceAtual = 4;
-                        for (int i = 0; i < qtdItens; i++) {
-                            if (indiceAtual + 1 < partes.length) {
-                                Integer idProduto = Integer.parseInt(partes[indiceAtual]);
-                                double quantidade = Double.parseDouble(partes[indiceAtual + 1]);
-
-                                Produto produtoEncontrado = null;
-                                for (Produto p : produtos) {
-                                    if (Objects.equals(p.getId(), idProduto)) {
-                                        produtoEncontrado = p;
-                                        break;
-                                    }
-                                }
-
-                                if (produtoEncontrado != null) {
-                                    ItemSolicitacao item = new ItemSolicitacao(produtoEncontrado, quantidade);
-                                    solicitacao.adicionarItem(item);
-                                }
-
-                                indiceAtual += 2;
-                            }
-                        }
-
-                        lista.add(solicitacao);
+                        lista.add(new SolicitacaoCompra(id, produtoId, quantidade, dataCriacao));
                     }
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Erro ao ler solicitações de compra: " + e.getMessage());
         }
 

@@ -125,9 +125,8 @@ public class MenuPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClienteActionPerformed
-        JOptionPane.showMessageDialog(this, "Redirecionando para o Painel do Cliente...", "Navegação", JOptionPane.INFORMATION_MESSAGE);
-        // new TelaCliente().setVisible(true);
-        // this.dispose();
+        new TelaMenuCliente().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnClienteActionPerformed
 
     private void btnFornecedorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFornecedorActionPerformed
