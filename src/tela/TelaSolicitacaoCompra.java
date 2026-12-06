@@ -34,11 +34,10 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         carregarCategoriasCombo();
         carregarTodosProdutos();
-        filtrarProdutosPorCategoria(); // Popula o combo de produtos inicialmente
+        filtrarProdutosPorCategoria();
 
     }
 
-    // Popula o cmbFiltroCategoria com "TODAS" + Enums da Categoria
     private void carregarCategoriasCombo() {
         cmbFiltroCategoria.removeAllItems();
         cmbFiltroCategoria.addItem("TODAS");
@@ -47,24 +46,27 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
         }
     }
 
-    // Carrega a lista do arquivo produtos.txt
     private void carregarTodosProdutos() {
         todosProdutos = produtoRepo.carregarTodos();
     }
 
-    // Filtra o cmbProdutos conforme a categoria selecionada no cmbFiltroCategoria
     private void filtrarProdutosPorCategoria() {
         cmbProdutos.removeAllItems();
         String categoriaSelecionada = cmbFiltroCategoria.getSelectedItem() != null
                 ? cmbFiltroCategoria.getSelectedItem().toString()
                 : "TODAS";
 
+        List<String> nomesAdicionados = new ArrayList<>();
+
         for (Produto p : todosProdutos) {
             if (categoriaSelecionada.equals("TODAS") || p.getCategoria().getDescricao().equalsIgnoreCase(categoriaSelecionada)) {
-                // Formato 'ID - Nome'
-                cmbProdutos.addItem(p.getId() + " - " + p.getNome());
+                if (!nomesAdicionados.contains(p.getNome())) {
+                    nomesAdicionados.add(p.getNome());
+                    cmbProdutos.addItem(p.getNome());
+                }
             }
         }
+        atualizarDescricaoProduto();
     }
 
     /**
@@ -86,6 +88,8 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
         btnConfirmar = new javax.swing.JButton();
         lblCategoria = new javax.swing.JLabel();
         lblProduto = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        txtDescricaoProduto = new javax.swing.JTextArea();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Painel Fornecedor");
@@ -102,7 +106,7 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(237, Short.MAX_VALUE)
+                .addContainerGap(270, Short.MAX_VALUE)
                 .addComponent(jLabel1)
                 .addGap(216, 216, 216))
         );
@@ -114,9 +118,9 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
                 .addContainerGap(37, Short.MAX_VALUE))
         );
 
-        btnVoltar.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        btnVoltar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnVoltar.setForeground(new java.awt.Color(11, 46, 37));
-        btnVoltar.setText("<--- Voltar ao Menu Principal");
+        btnVoltar.setText("<--- Voltar ao Menu");
         btnVoltar.addActionListener(this::btnVoltarActionPerformed);
 
         cmbFiltroCategoria.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
@@ -127,6 +131,7 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
 
         txtQuantidade.addActionListener(this::txtQuantidadeActionPerformed);
 
+        lblQuantidade.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblQuantidade.setText("Quantidade:");
 
         btnConfirmar.setBackground(new java.awt.Color(11, 46, 37));
@@ -135,9 +140,15 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
         btnConfirmar.setText("Confirmar");
         btnConfirmar.addActionListener(this::btnConfirmarActionPerformed);
 
+        lblCategoria.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblCategoria.setText("Categoria:");
 
+        lblProduto.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblProduto.setText("Produto:");
+
+        txtDescricaoProduto.setColumns(20);
+        txtDescricaoProduto.setRows(5);
+        jScrollPane1.setViewportView(txtDescricaoProduto);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -145,63 +156,58 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(43, 43, 43)
-                        .addComponent(btnVoltar))
+                        .addGap(44, 44, 44)
+                        .addComponent(btnVoltar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(67, 67, 67))
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(110, 110, 110)
-                        .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(cmbProdutos, javax.swing.GroupLayout.PREFERRED_SIZE, 576, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(cmbFiltroCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 576, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(lblCategoria))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(lblProduto)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(cmbProdutos, 0, 576, Short.MAX_VALUE)
+                                .addComponent(lblCategoria)
+                                .addComponent(lblProduto)
+                                .addComponent(cmbFiltroCategoria, 0, 576, Short.MAX_VALUE)
+                                .addComponent(jScrollPane1))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(lblQuantidade)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblCategoria)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbProdutos, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addComponent(cmbFiltroCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblProduto)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbFiltroCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
-                        .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(36, 36, 36))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(17, 17, 17)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addComponent(btnVoltar)
-                .addGap(36, 36, 36))
+                .addComponent(cmbProdutos, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(35, 35, 35)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnVoltar))
+                .addGap(17, 17, 17))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
-        new MenuPrincipal().setVisible(true);
+        new TelaMenuCliente().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnVoltarActionPerformed
 
@@ -216,15 +222,28 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
 
     private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
         try {
-            // 1. Validação do produto selecionado no combo
-            String produtoTexto = (String) cmbProdutos.getSelectedItem();
-            if (produtoTexto == null || produtoTexto.isBlank()) {
+            // pega o nome do produto selecionado no combo
+            String nomeProdutoSelecionado = (String) cmbProdutos.getSelectedItem();
+            if (nomeProdutoSelecionado == null || nomeProdutoSelecionado.isBlank()) {
                 JOptionPane.showMessageDialog(this, "Selecione um produto válido para a solicitação.", "Erro", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            int produtoId = Integer.parseInt(produtoTexto.split(" - ")[0]);
 
-            // 2. Validação da quantidade digitada
+            // busca o ID correspondente ao primeiro produto com esse nome
+            int produtoId = -1;
+            for (Produto p : todosProdutos) {
+                if (p.getNome().equalsIgnoreCase(nomeProdutoSelecionado)) {
+                    produtoId = p.getId();
+                    break;
+                }
+            }
+
+            if (produtoId == -1) {
+                JOptionPane.showMessageDialog(this, "Erro ao identificar o produto selecionado.", "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // validação da quantidade digitada
             String qtdTexto = txtQuantidade.getText().trim();
             if (qtdTexto.isBlank()) {
                 JOptionPane.showMessageDialog(this, "Informe a quantidade desejada.", "Erro", JOptionPane.ERROR_MESSAGE);
@@ -237,10 +256,10 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
                 return;
             }
 
-            // 3. Gerador do próximo ID (seguindo a quantidade de solicitações salvas no arquivo)
+            // 4. gerador do proximo id
             int novoId = solicitacaoRepo.carregarTodas().size() + 1;
 
-            // 4. Instancia e salva a solicitação no arquivo solicitaçoes.txt
+            // instancia e salva a solicitação no arquivo solicitaçoes.txt
             SolicitacaoCompra novaSolicitacao = new SolicitacaoCompra(novoId, produtoId, quantidade, LocalDate.now());
             solicitacaoRepo.salvar(novaSolicitacao);
 
@@ -262,12 +281,31 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
             cmbFiltroCategoria.setSelectedIndex(0);
         }
         filtrarProdutosPorCategoria();
-
     }//GEN-LAST:event_btnConfirmarActionPerformed
 
     private void cmbProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbProdutosActionPerformed
-        // TODO add your handling code here:
+        atualizarDescricaoProduto();
     }//GEN-LAST:event_cmbProdutosActionPerformed
+
+    private void atualizarDescricaoProduto() {
+        String nomeSelecionado = (String) cmbProdutos.getSelectedItem();
+
+        // Se o combo estiver vazio ou recarregando
+        if (nomeSelecionado == null || nomeSelecionado.isBlank()) {
+            txtDescricaoProduto.setText("");
+            return;
+        }
+
+        // Busca o produto pelo nome selecionado
+        for (Produto p : todosProdutos) {
+            if (p.getNome().equalsIgnoreCase(nomeSelecionado)) {
+                txtDescricaoProduto.setText(p.getDescricao());
+                return;
+            }
+        }
+
+        txtDescricaoProduto.setText("");
+    }
 
     /**
      * @param args the command line arguments
@@ -304,9 +342,11 @@ public class TelaSolicitacaoCompra extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbProdutos;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblCategoria;
     private javax.swing.JLabel lblProduto;
     private javax.swing.JLabel lblQuantidade;
+    private javax.swing.JTextArea txtDescricaoProduto;
     private javax.swing.JTextField txtQuantidade;
     // End of variables declaration//GEN-END:variables
 }

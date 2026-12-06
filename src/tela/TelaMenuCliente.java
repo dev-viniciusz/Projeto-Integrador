@@ -134,7 +134,8 @@ public class TelaMenuCliente extends javax.swing.JFrame {
     }//GEN-LAST:event_btnNovaSolicitacaoActionPerformed
 
     private void btnMinhasCotacoesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinhasCotacoesActionPerformed
-        
+        new TelaMinhasCotacoes().setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnMinhasCotacoesActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed

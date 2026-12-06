@@ -43,7 +43,7 @@ public class Fornecedor {
     private static String normalizarCnpj(String cnpj) {
         String valor = limparCampo(cnpj);
 
-        boolean formatoValido = valor.matches("[0-9]{14}")
+        boolean formatoValido = valor.matches("[0-9]{14}") 
                 || valor.matches("[0-9]{2}\\.[0-9]{3}\\.[0-9]{3}/[0-9]{4}-[0-9]{2}");
 
         if (!formatoValido) {
@@ -83,10 +83,5 @@ public class Fornecedor {
 
     public double getValorFrete() {
         return valorFrete;
-    }
-
-    @Override
-    public String toString() {
-        return nome + " (CNPJ: " + cnpj + ")";
-    }
+    } 
 }

@@ -69,9 +69,4 @@ public final class Produto {
     public int getFornecedorId() {
         return fornecedorId;
     }
-
-    @Override
-    public String toString() {
-        return nome + " (R$ " + String.format("%.2f", precoUnitario) + ")";
-    }
 }
